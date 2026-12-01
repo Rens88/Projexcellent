@@ -1809,6 +1809,21 @@ def compute_nn_summary(
     return summary, None
 
 
+def compute_year_plan_summary(
+    nn_df: Optional[pd.DataFrame],
+    all_time_entries_df: pd.DataFrame,
+    asof_date: date,
+) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """Use one as-of context for the header, independently of period metrics."""
+    year_entries = filter_time_entries_by_period(
+        all_time_entries_df, date(asof_date.year, 1, 1), asof_date
+    )
+    return compute_nn_summary(
+        nn_df, "yearly", asof_date, year_entries,
+        all_time_entries_df=all_time_entries_df, asof_date=asof_date,
+    )
+
+
 def _build_nn_sideways_bar_subtitle_text(nn_summary: Optional[Dict[str, Any]]) -> str:
     if not nn_summary:
         return ""
@@ -2175,7 +2190,8 @@ def build_nn_sideways_bar_title_html(nn_summary: Optional[Dict[str, Any]] = None
 
     help_lines = [
         "Visualization of billed and remaining hours.",
-        "Blue blocks show billed hours; orange blocks show remaining planned hours.",
+        "Billed blocks show recorded hours; expected blocks show remaining planned hours.",
+        "The year plan uses the report as-of date, independently of the selected period.",
         f"X-axis: progress through the yearly total from 0% to 100% ({total_hours_text} h = 100%).",
         "If the current month is in progress, it is split into billed-so-far and not-yet-billed.",
         "Future block width follows hours available per month, so narrower blocks can reflect holidays, unavailability, or capacity used elsewhere.",
@@ -5600,7 +5616,7 @@ def write_tabbed_html(
         else ""
     )
     nn_note_html = f"<div class='nn-note'>{html.escape(nn_note)}</div>" if nn_note else ""
-    nn_sideways_bar_title_html = build_nn_sideways_bar_title_html(nn_summary)
+    nn_sideways_bar_title_html = build_nn_sideways_bar_title_html(header_context.get("year_plan_summary", nn_summary))
     sideways_bar_chart_block_html = (
         "<div class='nn-sideways-bar-block'>"
         f"<div class='nn-sideways-bar-chart-wrap'>{sideways_bar_chart_html}</div>"
@@ -6596,7 +6612,7 @@ def write_multi_period_tabbed_html(
 
         sideways_bar_chart_html = payload.get("sideways_bar_chart_html") or ""
         if sideways_bar_chart_html:
-            nn_sideways_bar_title_html = build_nn_sideways_bar_title_html(payload.get("nn_summary"))
+            nn_sideways_bar_title_html = build_nn_sideways_bar_title_html(header_context.get("year_plan_summary", payload.get("nn_summary")))
             period_sideways_bar_chart_block_parts.append(
                 (
                     f"<div class=\"nn-sideways-bar-block period-nn{' active' if is_default else ''}\" "
@@ -7589,6 +7605,7 @@ def generate_reports(report_type: str, asof_date: date) -> None:
 
     nn_df, nn_path, nn_status = load_nn_maandelijks_df(asof_date=asof_date, all_time_entries_df=time_entries_df)
     print(nn_status)
+    year_plan_summary, _ = compute_year_plan_summary(nn_df, time_entries_df, asof_date)
     _, project_color_map = build_color_maps(projects_df)
     timeline_year = asof_date.year
 
@@ -7657,7 +7674,7 @@ def generate_reports(report_type: str, asof_date: date) -> None:
                 )
                 if nn_note:
                     nn_note = f"Hours-remaining source: {nn_note}"
-            sideways_bar_chart_html = build_nn_sideways_bar_chart_html(nn_summary, div_id=f"nn-sideways-bar-{rtype}")
+            sideways_bar_chart_html = build_nn_sideways_bar_chart_html(year_plan_summary, div_id=f"nn-sideways-bar-{rtype}")
 
             if rtype == "yearly":
                 hours_metrics_html = build_nn_metrics_html(nn_summary, nn_note)
@@ -7783,7 +7800,7 @@ def generate_reports(report_type: str, asof_date: date) -> None:
                 )
                 if nn_note:
                     nn_note = f"Hours-remaining source: {nn_note}"
-            sideways_bar_chart_html = build_nn_sideways_bar_chart_html(nn_summary, div_id=f"nn-sideways-bar-{period_id}")
+            sideways_bar_chart_html = build_nn_sideways_bar_chart_html(year_plan_summary, div_id=f"nn-sideways-bar-{period_id}")
             hours_metrics_html = build_nn_metrics_html(nn_summary, nn_note)
             percentage_metrics_html = hours_metrics_html
 
@@ -7875,6 +7892,7 @@ def generate_reports(report_type: str, asof_date: date) -> None:
             title_text=REPORT_TITLE,
             person_name=PERSON_NAME,
             export_date=export_date,
+            year_plan_summary=year_plan_summary,
             **header_assets,
         )
 
@@ -7928,7 +7946,7 @@ def generate_reports(report_type: str, asof_date: date) -> None:
         )
         if nn_note:
             nn_note = f"Hours-remaining source: {nn_note}"
-    sideways_bar_chart_html = build_nn_sideways_bar_chart_html(nn_summary)
+    sideways_bar_chart_html = build_nn_sideways_bar_chart_html(year_plan_summary)
 
     if rtype in ("monthly", "yearly"):
         hours_metrics_html = build_nn_metrics_html(nn_summary, nn_note)
@@ -8054,6 +8072,7 @@ def generate_reports(report_type: str, asof_date: date) -> None:
         export_date=export_date,
         period_label=period_label,
         period_range=period_range,
+        year_plan_summary=year_plan_summary,
         **header_assets,
     )
 

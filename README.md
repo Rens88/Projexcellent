@@ -137,3 +137,10 @@ Behavior:
 ## Local configuration and generated data
 
 Copy `projexcellent_config.example.json` to `projexcellent_config.json` and configure the local workspace before launching a report. The local configuration, configuration backup copies, personal branding files and generated `DummyProjecten/` workbooks remain on disk and are ignored by Git. Use the example as the portable configuration reference.
+
+
+## Year-plan header
+
+The yearly billed/remaining-hours header uses the report's `--asof` date in every week, two-week and month selection. Selecting an older month changes the period totals and lower charts; it keeps the header on the same year-to-date context. Current-month billed and remaining hours retain separate segments, and colours follow the configured year-plan palette.
+
+Regression checks: `python -m pytest tests/test_year_plan.py -q` (requires pytest in the development environment). Tests use synthetic workbooks and the safe configuration example. `tests/validate_year_plan.cjs` optionally checks generated fixture reports with an existing Playwright/Chromium installation: `node tests/validate_year_plan.cjs REPORT_DIRECTORY PLOTLY_JS ARTIFACT_DIRECTORY`. The matching Plotly JavaScript bundle is in the Python installation's `plotly/package_data/plotly.min.js`. Test screenshots and generated reports belong outside Git.
