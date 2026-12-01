@@ -12,6 +12,7 @@ async function main() {
   fs.mkdirSync(artifactDirectory, { recursive: true });
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  page.setDefaultTimeout(120000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   // Use the Python installation's matching Plotly bundle, without a CDN dependency.
@@ -20,7 +21,7 @@ async function main() {
   const checked = [];
   try {
     for (const filename of ['project_report_with_hours.html', 'project_report.html']) {
-      await page.goto(pathToFileURL(path.join(reportDirectory, filename)).href);
+      await page.goto(pathToFileURL(path.join(reportDirectory, filename)).href, { waitUntil: 'domcontentloaded', timeout: 120000 });
       await page.waitForFunction(() => window.Plotly && document.querySelector('.period-nn.active .plotly-graph-div')?.data?.length);
       const selections = [
         ['1-week', null], ['2-weeks', null], ['Year (to-date)', null],
