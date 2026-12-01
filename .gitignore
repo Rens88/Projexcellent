@@ -11,3 +11,9 @@ DummyProjecten/*
 !Projecten/.gitkeep
 *.pyc
 __pycache__/
+
+# Local workstation configuration and personal branding
+/projexcellent_config.json
+/projexcellent_config - Copy.json
+/assets/profielfotos_nocnsf_square.jpg
+/assets/teamnl_sport_science_centre_LOGO.png

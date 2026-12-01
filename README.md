@@ -132,3 +132,8 @@ Behavior:
   - `Billed hours per project`
   - all deep-dive plots
   - projects overview outputs (HTML Projects tab and `projects_overview.csv`)
+
+
+## Local configuration and generated data
+
+Copy `projexcellent_config.example.json` to `projexcellent_config.json` and configure the local workspace before launching a report. The local configuration, configuration backup copies, personal branding files and generated `DummyProjecten/` workbooks remain on disk and are ignored by Git. Use the example as the portable configuration reference.

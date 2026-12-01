@@ -1,27 +1,33 @@
 {
-  "report_title": "NOC*NSF <> DSA",
-  "person_name": "Rens Meerhoff",
+  "report_title": "Project Portfolio Overview",
+  "person_name": "Example User",
   "company": {
-    "name": "NOC*NSF",
-    "abbreviation": "NN"
+    "name": "Example organisation",
+    "abbreviation": "EX"
   },
   "paths": {
-    "projects_dir": "C:\\Users\\rmeer\\OneDrive - NOCNSF\\Projexcellent\\Projecten",
+    "projects_dir": "Projecten",
     "dummy_projects_dir": "DummyProjecten",
-    "reports_dir": "C:\\Users\\rmeer\\OneDrive - NOCNSF\\Projexcellent\\Reports",
+    "reports_dir": "Reports",
     "templates_dir": "Templates",
     "assets_dir": "assets",
     "hours_remaining": {
       "excel_paths": [
-      "C:\\Users\\rmeer\\Dropbox\\Public\\DataScienceAgency\\Admin\\Uren\\2026_DSA_invulsheet_uren_en_declaraties.xlsx"
+        "Data/hours_remaining.xlsx",
+        "Data/nn_maandelijks.xlsx",
+        "Data/NN_maandelijks.xlsx"
       ],
       "sheet_name": "NN_maandelijks",
       "header_row": 2
-    }
+    },
+    "hours_remaining_excel_paths": [
+      "Data/nn_maandelijks.xlsx",
+      "Data/NN_maandelijks.xlsx"
+    ]
   },
   "branding": {
-    "profile_photo": "assets\\profielfotos_nocnsf_square.jpg",
-    "logo": "assets\\teamnl_sport_science_centre_LOGO.png"
+    "profile_photo": "",
+    "logo": ""
   },
   "hours": {
     "workable_hours_per_year": null,
